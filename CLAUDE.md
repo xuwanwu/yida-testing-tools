@@ -10,7 +10,8 @@
 项目根目录/
 ├── CLAUDE.md                    # 本文档
 ├── README_zh.md                 # 项目说明
-├── config.json                  # 全局配置（loginUrl、defaultBaseUrl）
+├── config.json                  # 公共配置（loginUrl、defaultBaseUrl）
+├── config.local.json            # 本地私密配置（serverAuth，Git 忽略）
 ├── .cache/
 │   ├── cookies.json             # 登录态缓存（运行时自动生成）
 │   └── <项目名>-schema.json     # 表单 Schema ID 缓存（运行时生成）
@@ -40,6 +41,9 @@ pip install playwright && playwright install chromium
 # 安装 Node 依赖（首次发布前执行）
 cd .claude/skills/yida-publish-page/scripts && npm install
 ```
+
+> `config.json` 只保留公开配置；`appSecret`、`systemToken` 等敏感字段应放到 `config.local.json` 或环境变量中。`config.local.json` 可从 `config.local.example.json` 复制生成。
+> 如需保留项目级 skill 定制，请改 `skill-overrides/`；安装器会在同步上游 skills 后自动覆盖到 `.claude/skills`。
 
 ---
 
@@ -74,7 +78,7 @@ cd .claude/skills/yida-publish-page/scripts && npm install
 | `yida-create-app` | `node .claude/skills/yida-create-app/scripts/create-app.js "<名称>"` | 创建应用，获取 appType |
 | `yida-create-page` | `node .claude/skills/yida-create-page/scripts/create-page.js <appType> "<页面名>"` | 创建自定义页面，获取 pageId |
 | `yida-create-form-page` | `node .claude/skills/yida-create-form-page/scripts/create-form-page.js create <appType> "<表单名>" <字段JSON>` | 创建/更新表单页面 |
-| `yida-get-schema` | `node .claude/skills/get-schema/scripts/get-schema.js <appType> <formUuid>` | 获取表单 Schema，确认字段 ID |
+| `yida-get-schema` | `node .claude/skills/yida-get-schema/scripts/get-schema.js <appType> <formUuid>` | 获取表单 Schema，确认字段 ID |
 | `yida-custom-page` | 详见 `.claude/skills/yida-custom-page/SKILL.md` | 编写自定义页面 JSX 代码（React 16 规范、状态管理、27 个 API） |
 | `yida-publish-page` | `node .claude/skills/yida-publish-page/scripts/publish.js <appType> <formUuid> <源文件路径>` | 编译并发布自定义页面 |
 

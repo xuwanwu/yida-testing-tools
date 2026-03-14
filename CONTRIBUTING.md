@@ -19,8 +19,13 @@ cd openyida
 
 # Install dependencies
 pip install playwright && playwright install chromium
-cd .claude/skills/yida-publish/scripts && npm install
+cp config.local.example.json config.local.json
+cd .claude/skills/yida-publish-page/scripts && npm install
 ```
+
+Skill customizations that should survive reinstall belong in `skill-overrides/`.
+The installer copies upstream skills into `.claude/skills` first, then overlays files from `skill-overrides/`.
+Run `python3 scripts/manage_skill_overrides.py check` before committing skill edits, and use `sync-from-claude` if you changed `.claude/skills` directly.
 
 ## Submitting Changes
 

@@ -1,0 +1,12 @@
+{
+  "serverAuth": {
+    "appKey": "dingxxxx",
+    "appSecret": "xxxx",
+    "systemToken": "hexxxx",
+    "agentId": "123456789",
+    "corpId": "dingxxxxxxxxxxxxxxxx",
+    "userId": "manager123",
+    "tokenUrl": "https://api.dingtalk.com/v1.0/oauth2/accessToken",
+    "apiBaseUrl": "https://api.dingtalk.com"
+  }
+}

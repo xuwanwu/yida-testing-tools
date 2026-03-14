@@ -7,6 +7,8 @@ node_modules/
 .idea/
 .happypack
 .DS_Store
+__pycache__/
+*.py[cod]
 *.swp
 *.dia~
 npm-debug.log*
@@ -17,6 +19,14 @@ yarn.lock
 package-lock.json
 .cache/*
 !.cache/.gitkeep
+.playwright-cli/
+.yida-runtime-smoketest-*/
+.yida-smoketest-*/
+%SystemDrive%/
+.agents/
+openyida/
+output/
+config.local.json
 pages/dist/*
 pages/src/*
 !pages/dist/.gitkeep

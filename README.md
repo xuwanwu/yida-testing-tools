@@ -9,7 +9,17 @@
 
   git clone https://github.com/openyida/openyida.git
 
-# 2. 使用代码编辑器打开项目，打开自己的 AI 编程工具，输入：执行安装脚本，等待 Skills 安装完成
+# 2. 安装 skills（会同步 yida-skills、安装发布依赖并执行环境自检）
+  ./install-skills.sh
+
+# Windows PowerShell
+# Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+# .\install-skills.ps1
+
+# 3. 如需单独体检环境
+# python3 scripts/yida_doctor.py
+
+# 4. 使用代码编辑器打开项目，打开自己的 AI 编程工具
 # 3. 一句话生成应用：帮我搭建一个生日祝福小游戏应用
 # 4. 根据需求文档生成应用：帮我搭建个人薪资计算器应用
 
@@ -22,6 +32,37 @@
 > .\install-skills.ps1
 > ```
 
+安装脚本现在会：
+
+1. 同步 `openyida/yida-skills`
+2. 复制 `yida-*` skills 到项目 `.claude/skills`
+3. 自动执行 `npm install`（`yida-publish-page`）
+4. 执行 `scripts/yida_doctor.py` 做环境体检
+
+如果你要调用宜搭官方服务端 API，建议把敏感的 `serverAuth` 放到**不入库**的 `config.local.json`（可从 `config.local.example.json` 复制）或环境变量中，再执行：
+
+```bash
+cp config.local.example.json config.local.json
+node .claude/skills/yida-server-auth/scripts/server-auth.js
+```
+
+该命令会把 token 元数据写到项目根目录的 `.cache/yida-state.json`。
+
+`config.json` 只保留公开基础配置，如 `loginUrl`、`defaultBaseUrl`；`appSecret`、`systemToken` 等敏感字段不要再提交到版本库。
+
+如果需要对已安装的 Yida skills 做项目级定制，请改 `skill-overrides/`，不要直接修改 `.claude/skills` 或 `.cache/yida-skills/skills`。
+
+在此基础上，当前还支持：
+
+```bash
+node .claude/skills/yida-form-records/scripts/records.js list <appType> <formUuid>
+node .claude/skills/yida-attachments/scripts/attachments.js temporary-url <appType> <fileUrl>
+node .claude/skills/yida-process/scripts/process.js list <appType> <formUuid>
+node .claude/skills/yida-task/scripts/task.js list --page 1 --page-size 20
+node .claude/skills/yida-task/scripts/task.js todo <actionerUserId> --max-results 20
+node .claude/skills/yida-task/scripts/task.js approve <processInstanceId> <taskId> --actioner-user-id <id>
+```
+
 
 ## 依赖环境
 
@@ -30,6 +71,12 @@
 | Node.js | ≥ 16 | yida-publish、yida-create-* 系列脚本 |
 | Python | ≥ 3.8 | yida-login、yida-logout |
 | Playwright | latest | 登录态管理 |
+
+可以单独运行：
+
+```bash
+python3 scripts/yida_doctor.py
+```
 
 ---
 
@@ -66,6 +113,10 @@ AI 生成灯谜图片，用户猜答案，猜错了有 AI 幽默提示。
 6. 帮我发布 xxx 页面
 7. 重新登录
 8. 退出登录
+9. 获取官方 API access_token
+10. 帮我新增一条表单数据
+11. 帮我查询某个表单的记录列表
+12. 帮我把附件 fileUrl 转成临时下载地址
 
 ## License
 
