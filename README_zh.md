@@ -52,6 +52,14 @@ node .claude/skills/yida-server-auth/scripts/server-auth.js
 
 如果需要对已安装的 Yida skills 做项目级定制，请改 `skill-overrides/`，不要直接修改 `.claude/skills` 或 `.cache/yida-skills/skills`。
 
+如需做一轮只读回归验证，可执行：
+
+```bash
+python3 scripts/yida_skill_regression.py
+```
+
+它会优先复用 `.cache/*-schema.json`、`.cache/cookies.json` 和 `config.local.json`，跑一组不会写线上数据的 live checks，并把权限/配置问题标记为告警。
+
 在此基础上，当前还支持：
 
 ```bash

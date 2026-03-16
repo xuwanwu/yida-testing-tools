@@ -18,10 +18,20 @@ yida-app (main orchestration)
     │
     └── Loads from yida-skills:
           ├── yida-login ─────────── Login state management
+          ├── yida-server-auth ───── Official API token auth
           ├── yida-logout ────────── Logout & clear cache
           ├── yida-create-app ─────── Create Yida app
           ├── yida-create-page ────── Create custom display page
           ├── yida-create-form-page ─ Create form page
+          ├── yida-form-records ───── Record CRUD via official APIs
+          ├── yida-attachments ────── Attachment temporary URLs
+          ├── yida-process ────────── Process instance operations
+          ├── yida-task ───────────── Agent + workflow task operations
+          ├── yida-page-settings ──── Stable page setting inspection/update
+          ├── yida-remote-api ─────── Remote API domain boundary
+          ├── yida-connector ──────── Connector domain boundary
+          ├── yida-report ─────────── Report domain boundary
+          ├── yida-component ──────── Component domain boundary
           ├── yida-custom-page ────── JSX development guide
           ├── yida-publish-page ────── Compile & publish
           └── yida-get-schema ──────── Get form schema
@@ -46,6 +56,7 @@ Skills are automatically loaded from yida-skills. The main skill expects:
 ├── config.json              # loginUrl, defaultBaseUrl
 ├── .cache/
 │   ├── cookies.json         # Login state cache
+│   ├── yida-state.json      # Token auth runtime state
 │   └── <项目名>-schema.json # Schema ID cache
 ├── pages/
 │   ├── src/<项目名>.js     # Custom page JSX source
@@ -55,15 +66,17 @@ Skills are automatically loaded from yida-skills. The main skill expects:
 └── .claude/skills/         # (from yida-skills)
 ```
 
-If using standalone, run installation:
+If using standalone, run installation from the project root:
 
 ```bash
-# Clone yida-skills to .claude/skills
-git clone https://github.com/openyida/yida-skills.git .claude/skills
+./install-skills.sh
 
-# Install dependencies
-pip install playwright && playwright install chromium
-cd .claude/skills/yida-publish-page/scripts && npm install
+# Windows PowerShell
+# Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+# .\install-skills.ps1
+
+# Optional health check
+python3 scripts/yida_doctor.py
 ```
 
 ## Workflow
@@ -125,6 +138,72 @@ User Request → Login → Create App → Create Page → Write Code → Publish
 - yida-login: Check cookies → prompt QR if needed
 - yida-logout: Clear cookies.json
 
+### Pattern 5: Official Server Auth
+
+**Trigger phrases:**
+- "获取 access_token"
+- "配置官方 API 鉴权"
+- "准备调用服务端 API"
+
+**Execute:**
+1. Read `config.json` or env vars for `serverAuth`
+2. Invoke yida-server-auth
+3. Persist token metadata to `.cache/yida-state.json`
+4. Reuse token runtime for downstream record/process/task operations
+
+### Pattern 6: Form Record Operations
+
+**Trigger phrases:**
+- "新增一条表单数据"
+- "查询表单记录"
+- "更新一条宜搭数据"
+
+**Execute:**
+1. Ensure `serverAuth` exists
+2. Invoke yida-form-records
+3. Return machine-readable record results
+
+### Pattern 7: Attachment Temporary URL
+
+**Trigger phrases:**
+- "把附件 fileUrl 转下载地址"
+- "获取附件临时链接"
+
+**Execute:**
+1. Ensure `serverAuth` exists
+2. Invoke yida-attachments
+3. Return temporary URL
+
+### Pattern 8: Process Instance Operations
+
+**Trigger phrases:**
+- "发起一个宜搭流程"
+- "查询这个流程实例"
+- "按条件列出流程实例"
+
+**Execute:**
+1. Ensure `serverAuth` exists
+2. Invoke yida-process
+3. Return machine-readable process results
+
+### Pattern 9: Agent Task Operations
+
+**Trigger phrases:**
+- "创建一个代理任务"
+- "查看代理列表"
+- "撤销代理关系"
+- "查询审批待办"
+- "同意这个审批任务"
+- "拒绝这个审批任务"
+- "转交审批任务"
+- "给审批实例加评论"
+
+**Execute:**
+1. Ensure `serverAuth` exists
+2. Ensure `corpId/systemToken/userId` are present
+3. Invoke yida-task
+4. Return machine-readable task results
+
 ## Configuration
 
 ### config.json
@@ -149,6 +228,7 @@ User Request → Login → Create App → Create Page → Write Code → Publish
 | File | Purpose |
 |------|---------|
 | `.cache/cookies.json` | Login session & CSRF token |
+| `.cache/yida-state.json` | Official API token metadata |
 | `.cache/<name>-schema.json` | appType, formUuid, fieldIds |
 
 ## Development Guide

@@ -26,6 +26,7 @@ cd .claude/skills/yida-publish-page/scripts && npm install
 Skill customizations that should survive reinstall belong in `skill-overrides/`.
 The installer copies upstream skills into `.claude/skills` first, then overlays files from `skill-overrides/`.
 Run `python3 scripts/manage_skill_overrides.py check` before committing skill edits, and use `sync-from-claude` if you changed `.claude/skills` directly.
+Run `python3 scripts/yida_skill_regression.py` before shipping skill changes if you want a read-only live regression pass against the current project environment.
 
 ## Submitting Changes
 
